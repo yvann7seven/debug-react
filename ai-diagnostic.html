@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Échange de diagnostic IA — React</title>
+    <style>
+      :root {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f3f6fb;
+      }
+
+      body {
+        margin: 0;
+        padding: 48px 20px;
+      }
+
+      main {
+        width: min(840px, 100%);
+        margin: 0 auto;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+      }
+
+      .subtitle {
+        margin: 0 0 28px;
+        color: #657189;
+      }
+
+      section {
+        margin: 16px 0;
+        border: 1px solid #e3e8f1;
+        border-radius: 14px;
+        padding: 22px 24px;
+        background: white;
+        box-shadow: 0 12px 30px rgb(23 32 51 / 5%);
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1rem;
+        color: #315ee8;
+      }
+
+      p {
+        line-height: 1.65;
+      }
+
+      pre {
+        overflow-x: auto;
+        border-radius: 9px;
+        padding: 14px;
+        color: #e7ecfa;
+        background: #20283a;
+        line-height: 1.5;
+      }
+
+      .comparison {
+        border-left: 4px solid #315ee8;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Diagnostic assisté par IA</h1>
+      <p class="subtitle">Débogage React · mutation directe de l’état</p>
+
+      <section>
+        <h2>Message envoyé à l’assistant</h2>
+        <p>Voici le code concerné :</p>
+        <pre><code>const [events, setEvents] = useState([]);
+function addEvent() {
+  events.push(`Entrée ${events.length + 1}`);
+  setEvents(events);
+}</code></pre>
+        <p>
+          Après le clic, React Developer Tools montre
+          <code>ActivityLog</code> avec <code>events: ["Entrée 1"]</code>, mais
+          l’interface affiche toujours « Aucune entrée pour le moment ».
+          Pourquoi l’écran ne se met-il pas à jour et quelle correction
+          recommandes-tu ?
+        </p>
+      </section>
+
+      <section>
+        <h2>Réponse de l’assistant</h2>
+        <p>
+          <code>push</code> modifie le tableau d’état existant, puis
+          <code>setEvents</code> reçoit cette même référence. React compare
+          l’ancien et le nouvel état (notamment avec <code>Object.is</code>) et
+          peut donc ignorer la mise à jour, sans déclencher de nouveau rendu.
+          Crée un nouveau tableau avec la fonction de mise à jour, par exemple
+          <code>setEvents(current =&gt; [...current, `Entrée
+          ${current.length + 1}`])</code>, afin de préserver l’immutabilité et
+          de rendre le changement observable.
+        </p>
+      </section>
+
+      <section class="comparison">
+        <h2>Comparaison avec les observations DevTools</h2>
+        <p>
+          L’explication correspond à l’observation : DevTools affichait déjà
+          l’entrée dans la prop <code>events</code>, tandis que le rendu restait
+          inchangé. J’ai remplacé la mutation par une mise à jour fonctionnelle
+          qui crée un nouveau tableau, ce qui résout la cause au lieu de forcer
+          un rendu.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
